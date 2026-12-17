@@ -4,9 +4,15 @@ Describe a song or short film. MoonDeck returns a publish-ready YouTube launch k
 
 Built for an AI film and music studio (assignment option 2: *Idea machine*).
 
-**Live:** https://idea-machine-pi.vercel.app *(see repo "Website" link if this moves)*
+**Live:** https://idea-machine-silk.vercel.app
 
 ![MoonDeck — titles and live preview](docs/screenshots/titles-preview.png)
+
+## About
+
+MoonDeck is a small internal tool for an AI film and music studio. Packaging a release (title, description, tags, thumbnail) is repetitive and easy to get wrong, so MoonDeck turns a one-paragraph premise into a complete YouTube launch kit in seconds. Built by [Vivek Yarra](https://github.com/vivekyarra) as part of an internship assignment, with Claude Code as a pair-programmer.
+
+**Stack:** Next.js 15, React 19, TypeScript, Tailwind CSS v4, Zod, Gemini API (Groq fallback), Vercel.
 
 ## Features
 
