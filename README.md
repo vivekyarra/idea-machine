@@ -4,7 +4,7 @@ Describe a song or short film. MoonDeck returns a publish-ready YouTube launch k
 
 Built for an AI film and music studio (assignment option 2: *Idea machine*).
 
-**Live:** https://idea-machine-pi.vercel.app *(see repo "Website" link if this moves)*
+**Live:** https://idea-machine-silk.vercel.app
 
 ![MoonDeck — titles and live preview](docs/screenshots/titles-preview.png)
 
