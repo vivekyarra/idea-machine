@@ -29,16 +29,16 @@ export function ctrScoreStatus(score: number): ScoreStatus {
   return "low";
 }
 
-export const SCORE_BADGE_CLASSES: Record<ScoreStatus, string> = {
-  high: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
-  mid: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300",
-  low: "border-amber-500/25 bg-amber-500/10 text-amber-300",
-};
-
 export const SCORE_BAR_CLASSES: Record<ScoreStatus, string> = {
   high: "bg-emerald-400",
   mid: "bg-indigo-400",
   low: "bg-amber-400",
+};
+
+export const SCORE_TEXT_CLASSES: Record<ScoreStatus, string> = {
+  high: "text-emerald-300",
+  mid: "text-indigo-300",
+  low: "text-amber-300",
 };
 
 export interface TruncationResult {

@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Copy, Gauge } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import type { TitleOption } from "@/lib/schema";
 import {
   LENGTH_BADGE_CLASSES,
-  SCORE_BADGE_CLASSES,
   SCORE_BAR_CLASSES,
+  SCORE_TEXT_CLASSES,
   cn,
   ctrScoreStatus,
   titleLengthStatus,
@@ -24,22 +24,14 @@ export function TitleList({ titles, selectedIndex, onSelect, onCopy }: TitleList
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-[13px] font-semibold tracking-tight text-zinc-100">
-            Scored Title Options
-          </h3>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
-            Click any title to load it into the live preview
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/70 px-2.5 py-1 text-[10.5px] font-medium text-zinc-400">
-          <Gauge className="h-3 w-3 text-indigo-400" />
-          {titles.length} variants
-        </span>
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+          Titles
+        </h3>
+        <span className="text-[11px] text-zinc-600">Click to preview</span>
       </div>
 
-      <ol className="space-y-2.5">
+      <ol className="space-y-2">
         {titles.map((option, index) => {
           const selected = index === safeSelected;
           const length = option.title.length;
@@ -63,32 +55,32 @@ export function TitleList({ titles, selectedIndex, onSelect, onCopy }: TitleList
                   }
                 }}
                 className={cn(
-                  "group relative cursor-pointer rounded-xl border p-3.5 outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+                  "group cursor-pointer rounded-xl border p-3 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-indigo-500/60",
                   selected
-                    ? "border-indigo-500/60 bg-indigo-500/[0.07] shadow-[0_0_0_1px_rgba(99,102,241,0.2),0_10px_34px_-20px_rgba(99,102,241,0.9)]"
-                    : "border-zinc-800 bg-[#0d0d10] hover:border-zinc-700 hover:bg-[#101013]",
+                    ? "border-indigo-500/50 bg-indigo-500/[0.06]"
+                    : "border-zinc-800/80 bg-[#0d0d10] hover:border-zinc-700/80 hover:bg-[#101013]",
                 )}
               >
                 <div className="flex items-start gap-3">
                   <span
                     className={cn(
-                      "mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md font-mono text-[11px] font-semibold transition",
-                      selected ? "bg-indigo-500 text-white" : "bg-zinc-800/80 text-zinc-400",
+                      "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[10.5px] font-semibold transition-colors",
+                      selected ? "bg-indigo-500 text-white" : "bg-zinc-800/80 text-zinc-500",
                     )}
                     aria-hidden="true"
                   >
-                    {selected ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index + 1}
+                    {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : index + 1}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-[15px] font-medium leading-snug tracking-[-0.01em] text-zinc-50">
+                    <p className="break-words text-[14px] font-medium leading-snug tracking-[-0.01em] text-zinc-50">
                       {option.title}
                     </p>
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-zinc-500">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono font-medium",
+                          "inline-flex items-center rounded-md border px-1.5 py-px font-mono text-[10.5px] font-medium",
                           LENGTH_BADGE_CLASSES[lengthStatus],
                         )}
                         title={
@@ -101,32 +93,33 @@ export function TitleList({ titles, selectedIndex, onSelect, onCopy }: TitleList
                       >
                         {length} chars
                       </span>
-                      <span className="rounded-full border border-zinc-700/70 bg-zinc-800/50 px-2 py-0.5 font-medium text-zinc-300">
-                        {option.angle}
+                      <span>{option.angle}</span>
+                      <span aria-hidden="true" className="text-zinc-700">
+                        ·
                       </span>
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono font-medium",
-                          SCORE_BADGE_CLASSES[scoreStatus],
+                          "inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium",
+                          SCORE_TEXT_CLASSES[scoreStatus],
                         )}
                         title="Predicted click-through strength (0–100)"
                       >
-                        CTR {option.ctrScore}
-                        <span className="h-1 w-7 overflow-hidden rounded-full bg-white/10">
+                        <span className="h-1 w-6 overflow-hidden rounded-full bg-white/10">
                           <span
                             className={cn("block h-full rounded-full", SCORE_BAR_CLASSES[scoreStatus])}
                             style={{ width: `${Math.min(100, Math.max(0, option.ctrScore))}%` }}
                           />
                         </span>
+                        CTR {option.ctrScore}
                       </span>
                       {isTopPick && (
-                        <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-300">
-                          Top pick
-                        </span>
+                        <span className="font-medium text-emerald-400/90">Top pick</span>
                       )}
                     </div>
 
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-400">{option.rationale}</p>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-zinc-500">
+                      {option.rationale}
+                    </p>
                   </div>
 
                   <button
@@ -137,7 +130,7 @@ export function TitleList({ titles, selectedIndex, onSelect, onCopy }: TitleList
                       event.stopPropagation();
                       onCopy(option.title, "Title");
                     }}
-                    className="shrink-0 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2 text-zinc-400 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+                    className="shrink-0 rounded-md p-1.5 text-zinc-600 opacity-100 transition hover:bg-zinc-800 hover:text-zinc-200 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>

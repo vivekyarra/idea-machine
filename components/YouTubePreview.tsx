@@ -324,22 +324,16 @@ export function YouTubePreview({
   return (
     <section
       aria-label="Live YouTube preview"
-      className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0d0d10]"
+      className="overflow-hidden rounded-xl border border-zinc-800/80 bg-[#0d0d10]"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-3">
-        <div className="flex items-center gap-1.5">
-          <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          </span>
-          <h3 className="whitespace-nowrap text-[12.5px] font-semibold tracking-tight text-zinc-100">
-            Live YouTube Preview
-          </h3>
-        </div>
+      <header className="flex items-center justify-between gap-2 border-b border-zinc-800/70 px-4 py-2.5">
+        <h3 className="whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+          Live preview
+        </h3>
         <div
           role="tablist"
           aria-label="Preview device"
-          className="flex rounded-lg border border-zinc-800 bg-[#09090b] p-0.5"
+          className="flex rounded-md border border-zinc-800 bg-[#0a0a0c] p-0.5"
         >
           {modes.map(({ id, label, icon: Icon }) => {
             const active = mode === id;
@@ -351,13 +345,13 @@ export function YouTubePreview({
                 aria-selected={active}
                 onClick={() => setMode(id)}
                 className={cn(
-                  "flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+                  "flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60",
                   active
-                    ? "bg-zinc-800 text-zinc-100 shadow-sm"
+                    ? "bg-zinc-800 text-zinc-100"
                     : "text-zinc-500 hover:text-zinc-300",
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3 w-3" />
                 {label}
               </button>
             );
@@ -365,7 +359,7 @@ export function YouTubePreview({
         </div>
       </header>
 
-      <div className="dot-grid flex min-h-[300px] items-center justify-center bg-[#08080a] px-4 py-5">
+      <div className="flex min-h-[300px] items-center justify-center bg-[#0a0a0c] px-4 py-6">
         <div key={mode} className="contents">
           {mode === "desktop" ? (
             <DesktopMock
@@ -392,16 +386,15 @@ export function YouTubePreview({
         </div>
       </div>
 
-      <footer className="space-y-1.5 border-t border-zinc-800/80 px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="min-w-0 text-[11px] text-zinc-500">
-            Thumbnail overlay:{" "}
-            <span className="font-medium text-zinc-200">“{overlayText}”</span>
-            {conceptName ? <span className="text-zinc-500"> · {conceptName}</span> : null}
+      <footer className="space-y-1 border-t border-zinc-800/70 px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[11px] text-zinc-500">
+            Overlay <span className="font-medium text-zinc-300">“{overlayText}”</span>
+            {conceptName ? <span> · {conceptName}</span> : null}
           </p>
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium",
+              "inline-flex shrink-0 items-center rounded-md border px-1.5 py-px font-mono text-[10.5px] font-medium",
               LENGTH_BADGE_CLASSES[status],
             )}
           >

@@ -1,18 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Check,
-  FileText,
-  FlaskConical,
-  History,
-  Image as ImageIcon,
-  Moon,
-  Type,
-} from "lucide-react";
+import { Check, History, Moon } from "lucide-react";
 import { DescriptionPanel } from "@/components/DescriptionPanel";
-import { EmptyState } from "@/components/EmptyState";
-import { ExportBar } from "@/components/ExportBar";
+import { ExportBar, SampleTag } from "@/components/ExportBar";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { DEFAULT_FORM_STATE, InputPanel, type StudioFormState } from "@/components/InputPanel";
 import { LOADING_STEPS, LoadingState } from "@/components/LoadingState";
@@ -20,7 +11,8 @@ import { ThumbnailLab } from "@/components/ThumbnailLab";
 import { TitleList } from "@/components/TitleList";
 import { YouTubePreview } from "@/components/YouTubePreview";
 import { copyText } from "@/lib/clipboard";
-import { exampleToRequest, type StudioExample } from "@/lib/examples";
+import { buildDemoKit } from "@/lib/demo";
+import { STUDIO_EXAMPLES, exampleToRequest, type StudioExample } from "@/lib/examples";
 import {
   HISTORY_LIMIT,
   HISTORY_STORAGE_KEY,
@@ -39,11 +31,18 @@ interface ResultMeta {
   request: GenerateRequest;
 }
 
-const TABS: Array<{ id: ActiveTab; label: string; icon: typeof Type }> = [
-  { id: "titles", label: "Titles & Preview", icon: Type },
-  { id: "description", label: "Description & SEO", icon: FileText },
-  { id: "thumbnails", label: "Thumbnail Lab", icon: ImageIcon },
+const TABS: Array<{ id: ActiveTab; label: string }> = [
+  { id: "titles", label: "Titles & Preview" },
+  { id: "description", label: "Description & SEO" },
+  { id: "thumbnails", label: "Thumbnail Lab" },
 ];
+
+/**
+ * Sample kit rendered in the workspace before the first generation, so the
+ * product itself is visible immediately. Replaced by the live result on generate.
+ */
+const SAMPLE_REQUEST: GenerateRequest = exampleToRequest(STUDIO_EXAMPLES[0]);
+const SAMPLE_KIT: LaunchKit = LaunchKitSchema.parse(buildDemoKit(SAMPLE_REQUEST));
 
 function makeId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -87,7 +86,7 @@ export default function HomePage() {
   const handleCopy = useCallback(
     async (text: string, label: string) => {
       const ok = await copyText(text);
-      notify(ok ? `${label} copied to clipboard` : "Copy failed — select the text and copy manually");
+      notify(ok ? `${label} copied` : "Copy failed — select the text and copy manually");
     },
     [notify],
   );
@@ -134,7 +133,7 @@ export default function HomePage() {
     // Only scroll when the workspace header isn't comfortably in view (e.g. after
     // scrolling down to the Generate button, or on mobile stacked layouts).
     const rect = workspace.getBoundingClientRect();
-    const comfortablyVisible = rect.top >= 60 && rect.top <= window.innerHeight * 0.55;
+    const comfortablyVisible = rect.top >= 48 && rect.top <= window.innerHeight * 0.55;
     if (!comfortablyVisible) {
       workspace.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -147,9 +146,7 @@ export default function HomePage() {
       const source = override ?? form;
       const topic = source.topic.trim();
       if (topic.length < 5) {
-        setError(
-          "Describe your song or film in at least 5 characters so MoonDeck has something to work with.",
-        );
+        setError("Describe your song or film in at least 5 characters.");
         return;
       }
 
@@ -223,11 +220,7 @@ export default function HomePage() {
         };
         setHistory((previous) => [entry, ...previous].slice(0, HISTORY_LIMIT));
 
-        notify(
-          demoMode
-            ? "Demo launch kit ready — add an API key for live generation"
-            : "Launch kit ready",
-        );
+        notify(demoMode ? "Demo kit ready — add an API key for live generation" : "Launch kit ready");
         scrollToWorkspace();
       } catch {
         setError("Network error — check your connection and try again.");
@@ -294,7 +287,7 @@ export default function HomePage() {
       setActiveTab("titles");
       setError(null);
       setHistoryOpen(false);
-      notify("Loaded saved launch kit from history");
+      notify("Saved kit opened");
       scrollToWorkspace();
     },
     [notify, scrollToWorkspace],
@@ -311,56 +304,49 @@ export default function HomePage() {
 
   /* --------------------------------- Derived --------------------------------- */
 
-  const selectedTitleOption = result
-    ? result.titles[Math.min(Math.max(selectedTitle, 0), result.titles.length - 1)]
-    : null;
-  const selectedConcept = result
-    ? result.thumbnailConcepts[Math.min(Math.max(selectedThumb, 0), result.thumbnailConcepts.length - 1)]
-    : null;
-  const hasResult = Boolean(result && meta);
+  const hasLiveResult = Boolean(result && meta);
+  // Before the first generation the workspace shows a real, populated sample kit.
+  const workspaceKit = result ?? SAMPLE_KIT;
+  const workspaceRequest = meta?.request ?? SAMPLE_REQUEST;
+  const selectedTitleOption =
+    workspaceKit.titles[Math.min(Math.max(selectedTitle, 0), workspaceKit.titles.length - 1)];
+  const selectedConcept =
+    workspaceKit.thumbnailConcepts[
+      Math.min(Math.max(selectedThumb, 0), workspaceKit.thumbnailConcepts.length - 1)
+    ];
 
   /* ---------------------------------- Render --------------------------------- */
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      {/* Ambient studio backdrop */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(99,102,241,0.16),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.028)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.028)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black,transparent)]" />
-      </div>
-
+    <div className="relative min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090B]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-zinc-800/70 bg-[#09090B]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-[52px] max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_0_24px_rgba(99,102,241,0.35)]">
-              <Moon className="h-4 w-4 text-white" fill="currentColor" strokeWidth={1.5} />
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-indigo-500">
+              <Moon className="h-3.5 w-3.5 text-white" fill="currentColor" strokeWidth={0} />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight text-zinc-50">MoonDeck</span>
-            <span className="hidden text-xs text-zinc-500 sm:inline">The Studio Idea Machine</span>
-            <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/60 px-2 py-0.5 text-[10px] font-medium text-zinc-400 md:inline">
-              for The Moon Devs
-            </span>
+            <span className="text-[14px] font-semibold tracking-tight text-zinc-50">MoonDeck</span>
+            <span className="hidden h-3.5 w-px bg-zinc-800 sm:block" aria-hidden="true" />
+            <span className="hidden truncate text-[12px] text-zinc-500 sm:inline">The Moon Devs</span>
           </div>
 
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
             aria-label={`Open recent generations (${history.length} saved)`}
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-1.5 text-[12px] font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+            className="-mr-1 inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
           >
-            <History className="h-3.5 w-3.5 text-indigo-400" />
+            <History className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">History</span>
-            <span className="grid min-w-[18px] place-items-center rounded-full bg-zinc-800 px-1.5 py-px font-mono text-[10px] text-zinc-300">
-              {history.length}
-            </span>
+            <span className="font-mono text-[11px] text-zinc-500">{history.length}</span>
           </button>
         </div>
       </header>
 
-      {/* Workspace grid */}
-      <main className="relative z-10 mx-auto grid max-w-[1500px] grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(340px,35fr)_minmax(0,65fr)] lg:gap-6 lg:py-6">
-        {/* Left: Studio input */}
+      {/* Workspace */}
+      <main className="mx-auto grid max-w-[1500px] grid-cols-1 items-start gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(340px,35fr)_minmax(0,65fr)] lg:gap-5 lg:py-5">
+        {/* Left: input */}
         <div className="min-w-0">
           <InputPanel
             form={form}
@@ -374,20 +360,46 @@ export default function HomePage() {
             error={error}
             onDismissError={() => setError(null)}
           />
-          <p className="mt-3 hidden px-1 text-center text-[11px] leading-relaxed text-zinc-600 lg:block">
-            Built for AI film &amp; music studios · Gemini → Groq → Demo fallback · schema-validated
-            output
-          </p>
         </div>
 
-        {/* Right: Output workspace */}
+        {/* Right: output workspace */}
         <section
           ref={workspaceRef}
           aria-label="Output workspace"
-          className="flex min-h-[560px] scroll-mt-20 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#111114] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] lg:min-h-[calc(100vh-100px)]"
+          className="flex min-h-[560px] scroll-mt-16 flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-[#111114] lg:min-h-[calc(100vh-92px)]"
         >
-          {hasResult && result && meta && !loading ? (
-            <>
+          {/* Toolbar: tabs + actions */}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-zinc-800/70 px-2.5 py-2 sm:px-3">
+            <div
+              role="tablist"
+              aria-label="Workspace sections"
+              className="flex min-w-0 items-center gap-0.5 overflow-x-auto"
+            >
+              {TABS.map(({ id, label }) => {
+                const active = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    id={`tab-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls={`panel-${id}`}
+                    onClick={() => setActiveTab(id)}
+                    className={cn(
+                      "shrink-0 whitespace-nowrap rounded-md px-2 py-1.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 sm:px-2.5 sm:text-[12.5px]",
+                      active
+                        ? "bg-zinc-800/80 text-zinc-50"
+                        : "text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200",
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {loading ? null : hasLiveResult && result && meta ? (
               <ExportBar
                 kit={result}
                 request={meta.request}
@@ -399,54 +411,28 @@ export default function HomePage() {
                 onCopy={handleCopy}
                 onNotify={notify}
               />
+            ) : (
+              <SampleTag />
+            )}
+          </div>
 
-              {meta.demoMode && (
+          {loading ? (
+            <LoadingState step={loadingStep} />
+          ) : (
+            <>
+              {hasLiveResult && meta?.demoMode && (
                 <div
                   role="status"
-                  className="flex items-start gap-2.5 border-b border-indigo-500/20 bg-indigo-500/[0.06] px-4 py-2.5 text-[11.5px] leading-relaxed text-indigo-200/90 sm:px-5"
+                  className="flex items-center gap-2 border-b border-amber-500/15 bg-amber-500/[0.05] px-4 py-2 text-[11.5px] text-amber-200/90"
                 >
-                  <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-300" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
                   <p>
-                    <span className="font-semibold text-indigo-100">Demo Mode</span> — Add
+                    <span className="font-semibold text-amber-100">Demo Mode</span> — Add
                     GEMINI_API_KEY or GROQ_API_KEY in .env.local for live generation
                   </p>
                 </div>
               )}
 
-              {/* Tabs */}
-              <div
-                role="tablist"
-                aria-label="Workspace sections"
-                className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800/80 px-3 py-2 sm:px-4"
-              >
-                {TABS.map(({ id, label, icon: Icon }) => {
-                  const active = activeTab === id;
-                  return (
-                    <button
-                      key={id}
-                      id={`tab-${id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      aria-controls={`panel-${id}`}
-                      onClick={() => setActiveTab(id)}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60",
-                        active
-                          ? "border-zinc-700/70 bg-zinc-800/80 text-zinc-50 shadow-sm"
-                          : "border-transparent text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200",
-                      )}
-                    >
-                      <Icon
-                        className={cn("h-3.5 w-3.5", active ? "text-indigo-300" : "text-zinc-500")}
-                      />
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Tab content */}
               <div
                 id={`panel-${activeTab}`}
                 role="tabpanel"
@@ -454,25 +440,25 @@ export default function HomePage() {
                 className="flex-1 p-4 sm:p-5"
               >
                 {activeTab === "titles" && selectedTitleOption && selectedConcept && (
-                  <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+                  <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
                     <div className="min-w-0 animate-fade-up">
                       <TitleList
-                        titles={result.titles}
+                        titles={workspaceKit.titles}
                         selectedIndex={selectedTitle}
                         onSelect={setSelectedTitle}
                         onCopy={handleCopy}
                       />
                     </div>
-                    <div className="min-w-0 animate-fade-up xl:sticky xl:top-[76px]">
+                    <div className="min-w-0 animate-fade-up xl:sticky xl:top-[68px]">
                       <YouTubePreview
                         title={selectedTitleOption.title}
                         overlayText={selectedConcept.overlayText}
                         colorMood={selectedConcept.colorMood}
                         conceptName={selectedConcept.conceptName}
-                        creatorName={meta.request.creatorName || "The Moon Devs"}
-                        format={meta.request.format}
+                        creatorName={workspaceRequest.creatorName || "The Moon Devs"}
+                        format={workspaceRequest.format}
                         seed={selectedThumb}
-                        pinnedComment={result.pinnedComment}
+                        pinnedComment={workspaceKit.pinnedComment}
                       />
                     </div>
                   </div>
@@ -480,14 +466,14 @@ export default function HomePage() {
 
                 {activeTab === "description" && (
                   <div className="animate-fade-up">
-                    <DescriptionPanel kit={result} onCopy={handleCopy} />
+                    <DescriptionPanel kit={workspaceKit} onCopy={handleCopy} />
                   </div>
                 )}
 
                 {activeTab === "thumbnails" && (
                   <div className="animate-fade-up">
                     <ThumbnailLab
-                      kit={result}
+                      kit={workspaceKit}
                       selectedIndex={selectedThumb}
                       onSelect={setSelectedThumb}
                       onCopy={handleCopy}
@@ -496,18 +482,9 @@ export default function HomePage() {
                 )}
               </div>
             </>
-          ) : loading ? (
-            <LoadingState step={loadingStep} />
-          ) : (
-            <EmptyState onExample={handleExample} loading={loading} />
           )}
         </section>
       </main>
-
-      <footer className="relative z-10 mx-auto max-w-[1500px] px-4 pb-6 text-center text-[11px] leading-relaxed text-zinc-600 sm:px-6">
-        MoonDeck · The Studio Idea Machine — built for The Moon Devs · Next.js 15 · Gemini / Groq ·
-        free-tier stack
-      </footer>
 
       <HistoryDrawer
         open={historyOpen}
@@ -526,9 +503,9 @@ export default function HomePage() {
           aria-live="polite"
           className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4"
         >
-          <div className="animate-toast-in flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-900/95 px-4 py-2.5 text-[12.5px] font-medium text-zinc-100 shadow-2xl backdrop-blur-xl">
-            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
-              <Check className="h-3 w-3" strokeWidth={3} />
+          <div className="animate-toast-in flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-900/95 px-3.5 py-2 text-[12px] font-medium text-zinc-100 shadow-2xl backdrop-blur-xl">
+            <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
+              <Check className="h-2.5 w-2.5" strokeWidth={3} />
             </span>
             <span className="min-w-0">{toast.message}</span>
           </div>
