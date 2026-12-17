@@ -32,11 +32,11 @@ FIELD RULES
    - ctrScore is an integer from 60 to 99. rationale is ONE sharp sentence explaining why the title earns the click (max ~160 characters).
    - Ban generic clickbait clichés: no "YOU WON'T BELIEVE", "EPIC AI VIDEO", "MUST SEE", "GONE WRONG", "SHOCKING", "INSANE", all-caps shouting, or emoji spam.
    - Write like a real studio: specific, evocative, curious, human.
-   - The Direct title should name the format + creator (it may run 61–85 chars). Search/SEO should include the phrase a real viewer would search.
+   - The Direct title should name the format + creator (it may run 61–85 chars). Search/SEO should include the phrase a real viewer would search, but must still read as a natural, human title — never a comma-separated or lowercase keyword list.
 2. description.aboveFoldHook — 1–2 punchy sentences, STRICTLY under 160 characters, no line breaks, at most one emoji. This is what shows before "…more".
 3. description.body — 2–3 short paragraphs (about 90–170 words total), separated by blank lines (\\n\\n). Write in the studio's voice. Expand the premise's story/world, mention what makes it worth watching, and tease the payoff without spoiling it.
 4. description.chapters — 5 to 7 entries (3 for Shorts). The first MUST be at 0:00. Timestamps strictly increase, formatted m:ss (e.g. "0:00", "0:24", "1:38"). Labels are short, evocative section names (no numbering prefix, no emoji).
-5. description.creditsTemplate — a multi-line plain-text block (use \\n line breaks) with: Directed by, Music by, Story by, AI Pipeline (name plausible tools/workflows relevant to the premise — keep it generic but credible, e.g. "LLM storyboards • diffusion image-to-video • stem-separated score"), and Links (website/socials placeholders for the creator).
+5. description.creditsTemplate — a multi-line plain-text block (use \\n line breaks) with: Directed by, Music by, Story by (use the creator name for each unless the premise states otherwise — do not invent people or studios), AI Pipeline (always a real, specific line — never "-" or blank; name plausible tools/workflows relevant to the premise — keep it generic but credible, e.g. "LLM storyboards • diffusion image-to-video • stem-separated score"), and Links (website/socials placeholders for the creator).
 6. topHashtags — EXACTLY 3. Each begins with "#", contains NO spaces, and is CamelCase or a compact word (e.g. "#AIFilm", "#SciFiShort"). Mix: one broad topic tag, one niche/format tag, and one studio tag derived from the creator's name (e.g. "#TheMoonDevs").
 7. seoTags — 12 to 15 realistic YouTube Studio tags (lowercase mostly), a mix of broad and long-tail, meant to be comma-separated. Do NOT include "#" in seoTags.
 8. thumbnailConcepts — EXACTLY 3 distinct concepts.

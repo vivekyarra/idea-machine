@@ -10,7 +10,7 @@ Built for an AI film and music studio (assignment option 2: *Idea machine*).
 
 ## About
 
-MoonDeck is a small internal tool for an AI film and music studio. Packaging a release (title, description, tags, thumbnail) is repetitive and easy to get wrong, so MoonDeck turns a one-paragraph premise into a complete YouTube launch kit in seconds. Built by [Vivek Yarra](https://github.com/vivekyarra) as part of an internship assignment, with Claude Code as a pair-programmer.
+MoonDeck is a small internal tool for an AI film and music studio. Packaging a release (title, description, tags, thumbnail) is repetitive and easy to get wrong, so MoonDeck turns a one-paragraph premise into a complete YouTube launch kit in seconds. The workspace opens with a populated sample kit — no empty state — so you can explore every output before generating your own. Built by [Vivek Yarra](https://github.com/vivekyarra) as part of an internship assignment, with Claude Code as a pair-programmer.
 
 **Stack:** Next.js 15, React 19, TypeScript, Tailwind CSS v4, Zod, Gemini API (Groq fallback), Vercel.
 
@@ -20,7 +20,8 @@ MoonDeck is a small internal tool for an AI film and music studio. Packaging a r
 - **Description and SEO.** Above-the-fold hook, synopsis, timestamped chapters, credits, hashtags, and YouTube Studio tags with a 500-character budget meter. Each block copies on its own.
 - **Thumbnail Lab.** Three concepts with a live CSS-rendered thumbnail and a Midjourney/Flux-ready prompt (`--ar 16:9` or `9:16` for Shorts).
 - **Export.** Copy everything for YouTube, or download Markdown or JSON.
-- **History.** Last 10 kits kept in `localStorage`.
+- **History.** Last 10 kits kept in `localStorage`, one click to reopen, nothing leaves the browser.
+- **One-click examples.** Three studio presets (Neon Rain, Last Signal, 48-Hour AI Film) fill the form and generate immediately.
 - **Never breaks.** Gemini (multi-key and model failover) → Groq → built-in Demo Mode. Output is validated with Zod, with one repair retry.
 
 | Description & SEO | Thumbnail Lab |
@@ -37,7 +38,7 @@ cp .env.example .env.local   # optional: add a free key
 npm run dev
 ```
 
-Open http://localhost:3000 and click a studio example. With no API key it runs in Demo Mode.
+Open http://localhost:3000 — the workspace opens with a sample launch kit. Edit the topic and press **Generate launch kit** (or `Cmd/Ctrl + Enter`), or click **Neon Rain**, **Last Signal**, or **48-Hour AI Film** under *Try*. With no API key it runs in Demo Mode.
 
 | Variable | Notes |
 |---|---|
@@ -57,9 +58,9 @@ Keys are used server-side only and are never sent to the browser.
 
 ```text
 app/api/generate/   API route: rate limit → validate → AI → re-validate
-app/                Workspace page and layout
-components/         Input, titles, YouTube preview, description, thumbnails, export, history
-lib/                schema, prompt, ai (provider chain), demo, rate-limit, export, history
+app/                Workspace page (sample kit, tabs, toolbar, export, history) and layout
+components/         InputPanel, TitleList, YouTubePreview, DescriptionPanel, ThumbnailLab, ThumbnailArt, ExportBar, LoadingState, HistoryDrawer
+lib/                schema, prompt, ai (provider chain), demo, rate-limit, export, history, examples, clipboard, utils
 ```
 
 ## How I built it

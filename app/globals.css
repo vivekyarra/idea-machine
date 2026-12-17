@@ -30,7 +30,7 @@ body {
 /* Slim dark studio scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
+  scrollbar-color: #2e2e33 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -61,12 +61,6 @@ body {
   background-size: 140px 140px;
   mix-blend-mode: overlay;
   opacity: 0.22;
-}
-
-/* Subtle dotted studio canvas */
-.dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 16px 16px;
 }
 
 /* Animations */
@@ -147,28 +141,11 @@ body {
   animation: shimmer 1.6s infinite;
 }
 
-@keyframes soft-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-.animate-soft-pulse {
-  animation: soft-pulse 2.4s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-in,
   .animate-drawer-in,
   .animate-toast-in,
-  .animate-soft-pulse,
   .skeleton::after {
     animation: none;
   }

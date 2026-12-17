@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Copy, Eye, FileText, Hash, Tag } from "lucide-react";
+import { Copy } from "lucide-react";
 import { buildChaptersText, buildFullDescription, buildSeoTagsLine } from "@/lib/export";
 import type { LaunchKit } from "@/lib/schema";
 import {
@@ -16,10 +16,12 @@ interface DescriptionPanelProps {
 }
 
 const GHOST_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60";
+  "inline-flex h-7 items-center gap-1.5 rounded-md border border-zinc-800 px-2 text-[11.5px] font-medium text-zinc-400 transition hover:border-zinc-700 hover:bg-zinc-800/70 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60";
 
 const PRIMARY_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-100 transition hover:border-indigo-400/60 hover:bg-indigo-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60";
+  "inline-flex h-7 items-center gap-1.5 rounded-md bg-zinc-100 px-2.5 text-[11.5px] font-semibold text-zinc-900 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d10] active:scale-[0.98]";
+
+const MICRO_LABEL = "text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500";
 
 export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
   const { aboveFoldHook, body, chapters, creditsTemplate } = kit.description;
@@ -35,22 +37,18 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
   return (
     <div className="space-y-4">
       {/* Description */}
-      <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0d0d10]">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-indigo-400" />
-            <h3 className="text-[13px] font-semibold tracking-tight text-zinc-100">
-              Structured YouTube Description
-            </h3>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <section className="overflow-hidden rounded-xl border border-zinc-800/80 bg-[#0d0d10]">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70 px-4 py-2.5">
+          <h3 className="text-[12.5px] font-semibold tracking-tight text-zinc-100">Description</h3>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               className={GHOST_BUTTON}
               onClick={() => onCopy(aboveFoldHook, "Above-fold hook")}
+              aria-label="Copy above-fold hook"
             >
               <Copy className="h-3 w-3" />
-              Copy Hook
+              Hook
             </button>
             <button
               type="button"
@@ -58,22 +56,19 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
               onClick={() => onCopy(fullDescription, "Full description")}
             >
               <Copy className="h-3.5 w-3.5" />
-              Copy Full Description
+              Copy description
             </button>
           </div>
         </header>
 
         <div className="p-4 sm:p-5">
-          {/* Above the fold hook */}
-          <div className="rounded-r-xl border-l-2 border-indigo-400 bg-indigo-500/[0.07] px-4 py-3.5">
+          {/* Hook above the fold */}
+          <div className="rounded-r-lg border-l-2 border-indigo-400 bg-indigo-500/[0.06] py-3 pl-3.5 pr-3">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-300">
-                <Eye className="h-3 w-3" />
-                Above the fold · visible before “…more”
-              </p>
+              <p className={cn(MICRO_LABEL, "text-indigo-300")}>Above the fold</p>
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium",
+                  "inline-flex items-center rounded-md border px-1.5 py-px font-mono text-[10.5px] font-medium",
                   LENGTH_BADGE_CLASSES[hookStatus],
                 )}
                 title="Hooks over 160 characters risk getting cut off before '…more'"
@@ -86,29 +81,27 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
             </p>
           </div>
 
-          {/* Fold divider */}
+          {/* Fold */}
           <div className="my-4 flex items-center gap-3" aria-hidden="true">
-            <div className="h-px flex-1 bg-zinc-800" />
-            <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
-              YouTube “Show more” fold
+            <div className="h-px flex-1 bg-zinc-800/80" />
+            <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-600">
+              “Show more” fold
             </span>
-            <div className="h-px flex-1 bg-zinc-800" />
+            <div className="h-px flex-1 bg-zinc-800/80" />
           </div>
 
           {/* Body */}
           <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-zinc-300">{body}</p>
 
           {/* Chapters */}
-          <div className="mt-5 rounded-xl border border-zinc-800/80 bg-black/25 p-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                <Clock className="h-3.5 w-3.5 text-indigo-400" />
-                Suggested Timestamps / Chapters
-              </p>
+          <div className="mt-5 border-t border-zinc-800/70 pt-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <p className={MICRO_LABEL}>Chapters</p>
               <button
                 type="button"
                 className={GHOST_BUTTON}
                 onClick={() => onCopy(buildChaptersText(kit), "Chapters")}
+                aria-label="Copy chapters"
               >
                 <Copy className="h-3 w-3" />
                 Copy
@@ -117,7 +110,7 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
             <ul className="space-y-1.5">
               {chapters.map((chapter, index) => (
                 <li key={`${chapter.time}-${index}`} className="flex items-baseline gap-3 text-[13px]">
-                  <span className="w-11 shrink-0 font-mono text-[12px] font-medium text-indigo-300">
+                  <span className="w-10 shrink-0 font-mono text-[12px] font-medium text-indigo-300/90">
                     {chapter.time}
                   </span>
                   <span className="text-zinc-300">{chapter.label}</span>
@@ -127,15 +120,14 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
           </div>
 
           {/* Credits */}
-          <div className="mt-3 rounded-xl border border-zinc-800/80 bg-black/25 p-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                Studio Credits
-              </p>
+          <div className="mt-5 border-t border-zinc-800/70 pt-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className={MICRO_LABEL}>Credits</p>
               <button
                 type="button"
                 className={GHOST_BUTTON}
                 onClick={() => onCopy(creditsTemplate, "Credits")}
+                aria-label="Copy credits"
               >
                 <Copy className="h-3 w-3" />
                 Copy
@@ -149,40 +141,33 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
       </section>
 
       {/* Hashtags & SEO tags */}
-      <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0d0d10]">
-        <header className="flex items-center gap-2 border-b border-zinc-800/80 px-4 py-3">
-          <Hash className="h-4 w-4 text-indigo-400" />
-          <h3 className="text-[13px] font-semibold tracking-tight text-zinc-100">
-            Hashtags &amp; SEO Tags
+      <section className="overflow-hidden rounded-xl border border-zinc-800/80 bg-[#0d0d10]">
+        <header className="flex items-center gap-2 border-b border-zinc-800/70 px-4 py-2.5">
+          <h3 className="text-[12.5px] font-semibold tracking-tight text-zinc-100">
+            Hashtags &amp; SEO tags
           </h3>
         </header>
 
-        <div className="space-y-5 p-4 sm:p-5">
+        <div className="space-y-4 p-4 sm:p-5">
           {/* Hashtags */}
           <div>
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                  Top Hashtags
-                </p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
-                  The first 3 appear above the video title on YouTube.
-                </p>
-              </div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className={MICRO_LABEL}>Top hashtags</p>
               <button
                 type="button"
                 className={GHOST_BUTTON}
                 onClick={() => onCopy(hashtagsLine, "Hashtags")}
+                aria-label="Copy hashtags"
               >
                 <Copy className="h-3 w-3" />
-                Copy Hashtags
+                Copy
               </button>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {hashtags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1 font-mono text-[12.5px] text-indigo-200"
+                  className="rounded-md bg-indigo-500/10 px-2 py-1 font-mono text-[12px] text-indigo-200"
                 >
                   {tag}
                 </span>
@@ -194,20 +179,12 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
 
           {/* SEO tags */}
           <div>
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                  <Tag className="h-3 w-3 text-indigo-400" />
-                  YouTube Studio Tags
-                </p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
-                  {kit.seoTags.length} comma-separated tags — paste straight into YouTube Studio’s tag box.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className={MICRO_LABEL}>YouTube Studio tags</p>
+              <div className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium",
+                    "inline-flex items-center rounded-md border px-1.5 py-px font-mono text-[10.5px] font-medium",
                     LENGTH_BADGE_CLASSES[seoStatus],
                   )}
                   title="YouTube allows up to 500 characters of tags"
@@ -218,26 +195,14 @@ export function DescriptionPanel({ kit, onCopy }: DescriptionPanelProps) {
                   type="button"
                   className={PRIMARY_BUTTON}
                   onClick={() => onCopy(seoTagsLine, "Studio tags")}
+                  aria-label="Copy Studio tags"
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  Copy Tags
+                  Copy tags
                 </button>
               </div>
             </div>
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {kit.seoTags.map((tag, index) => (
-                <span
-                  key={`${tag}-${index}`}
-                  className="rounded-md border border-zinc-800 bg-zinc-900/70 px-2 py-0.5 text-[11.5px] text-zinc-300"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="rounded-xl border border-zinc-800/80 bg-black/30 px-3.5 py-3">
-              <p className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-600">
-                Comma-separated · ready to paste
-              </p>
+            <div className="rounded-lg border border-zinc-800/80 bg-black/25 px-3 py-2.5">
               <p className="break-words font-mono text-[11.5px] leading-relaxed text-zinc-400">
                 {seoTagsLine}
               </p>
